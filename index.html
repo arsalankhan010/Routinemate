@@ -76,7 +76,11 @@ canvas{width:100%;height:190px;background:#101b2b;border-radius:12px}
  <h1>Your history</h1><p class="muted">A simple record of your routine and wellness entries.</p>
  <div class="grid"><div class="card"><div class="label">WORKOUTS</div><div class="metric" id="histWorkouts">0</div></div><div class="card"><div class="label">WEIGHT ENTRIES</div><div class="metric" id="histWeights">0</div></div></div>
  <div class="card" id="historySummary"></div>
- <button class="secondary" onclick="exportData()">Export my data (JSON)</button>
+ <button class="secondary" onclick="exportData()">Export my data (JSON)</button><div class="card" style="text-align:center;margin-top:24px">
+<h3 style="margin-top:0">About</h3>
+<p class="muted">RoutineMate<br>Your day, your progress.</p>
+<p><b>Made by Arsalan Khan</b></p>
+ </div>
 </section>
 <section id="settings" class="view">
  <h1>Settings</h1><div class="card"><b>RoutineMate preferences</b><p class="sub">Data is stored locally in this browser on this phone.</p><button class="secondary" onclick="requestNotifications()">Enable browser notifications</button><p class="notice">Notifications and alarms depend on browser support, permissions, battery settings and whether the browser is running. A native Android app is required for dependable full-screen alarms.</p></div>
