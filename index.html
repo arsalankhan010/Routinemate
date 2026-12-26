@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="RoutineMate helps you track daily routines and wellness entries.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>RoutineMate</title>
+<style>
+:root{--bg:#0c1422;--panel:#162235;--panel2:#1d2c42;--text:#f4f7fb;--muted:#aab8ca;--blue:#7aa7ff;--green:#53d6a1;--line:#2b3b52;--yellow:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{padding:8px 16px;max-width:720px;margin:auto}.hero{padding:20px;border-radius:22px;background:linear-gradient(135deg,#203b68,#18283e 68%,#1d3c42);margin-bottom:14px}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px}.muted{color:var(--muted)}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:11px}
+.metric{font-size:25px;font-weight:800;margin:5px 0}.label{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#35465e;border-radius:20px;overflow:hidden;margin:10px 0 5px}.bar{height:100%;background:var(--green);width:0%}
+h2{font-size:17px;margin:20px 2px 10px}.task{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}
+.task input{width:21px;height:21px;accent-color:var(--green)}.taskname{font-weight:650}.time{font-size:12px;color:var(--muted)}
+button,.btn{border:0;border-radius:12px;background:#2b4770;color:white;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line)}button.green{background:#176448}
+input,select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0f1a2a;color:var(--text);font:inherit;margin:5px 0 12px}
+label{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111d2d;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:var(--muted);padding:7px 9px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.active{color:var(--blue)}.ico{font-size:19px}
+.view{display:none}.view.active{display:block}.empty{color:var(--muted);padding:15px 0;text-align:center}
+.smallbtn{padding:7px 10px;font-size:12px}.pill{border-radius:99px;padding:5px 9px;background:#243752;color:#c8d9f4;font-size:11px}
+canvas{width:100%;height:190px;background:#101b2b;border-radius:12px}
+.notice{font-size:12px;color:var(--yellow);line-height:1.5}
+</style>
+</head>
+<body>
+<header><div><div class="brand">◈ RoutineMate</div><div class="sub">Your day, your progress.</div></div><span class="pill" id="today"></span></header>
+<main>
+<section id="home" class="view active">
+ <div class="hero"><div class="sub">YOUR DAILY DASHBOARD</div><h1>Stay on track.</h1><div class="muted">Small steps. Consistent progress.</div>
+ <div class="row between" style="margin-top:20px"><b>Today's routine</b><b id="progressText">0%</b></div><div class="progress"><div class="bar" id="progressBar"></div></div><div class="sub" id="progressCount">0 of 0 activities completed</div></div>
+ <div class="grid">
+  <div class="card"><div class="label">👟 STEPS</div><div class="metric" id="homeSteps">0</div><div class="label">steps recorded today</div></div>
+  <div class="card"><div class="label">💧 WATER</div><div class="metric" id="homeWater">0 ml</div><div class="label">daily intake</div></div>
+  <div class="card"><div class="label">🏃 CARDIO</div><div class="metric" id="homeCardio">0 min</div><div class="label">today's duration</div></div>
+  <div class="card"><div class="label">⚖️ LATEST WEIGHT</div><div class="metric" id="homeWeight">—</div><div class="label">manual entry</div></div>
+ </div>
+ <div class="row between"><h2>Today's schedule</h2><button class="smallbtn" onclick="show('routine')">Manage</button></div>
+ <div class="card" id="homeTasks"></div>
+ <div class="notice">Reminder note: this first version saves your data on this device. Browser reminders are not guaranteed to ring after the browser is closed. Reliable full-screen alarms need a native Android build.</div>
+</section>
+<section id="routine" class="view">
+ <h1>My routine</h1><p class="muted">Create activities and tick them off as you complete them.</p>
+ <div class="card"><h3 style="margin-top:0">Add an activity</h3><label>Activity name</label><input id="taskName" placeholder="e.g. Morning walk"><div class="formgrid"><div><label>Time</label><input id="taskTime" type="time"></div><div><label>Repeat</label><select id="taskRepeat"><option value="daily">Every day</option><option value="weekdays">Selected days</option></select></div></div><label>Days (for selected days)</label><input id="taskDays" placeholder="Mon, Tue, Wed (optional)"><button onclick="addTask()">＋ Add activity</button></div>
+ <div class="card" id="routineList"></div>
+</section>
+<section id="health" class="view">
+ <h1>Health & fitness</h1><p class="muted">Log your activity and everyday wellness.</p>
+ <div class="card"><h3 style="margin-top:0">👟 Steps</h3><label>Enter today's step count</label><input id="stepsInput" type="number" min="0" placeholder="e.g. 6500"><button onclick="saveSteps()">Save steps</button><p class="sub">Automatic step counting can be added in a native Android version with activity permissions.</p></div>
+ <div class="card"><h3 style="margin-top:0">💧 Water intake</h3><div class="metric" id="waterDisplay">0 ml</div><div class="row"><button class="green" onclick="addWater(250)">＋ 250 ml</button><button class="secondary" onclick="addWater(500)">＋ 500 ml</button><button class="secondary" onclick="addWater(-250)">Undo</button></div></div>
+ <div class="card"><h3 style="margin-top:0">🏃 Cardio & exercise</h3><div class="formgrid"><div><label>Activity</label><select id="workType"><option>Walking</option><option>Running</option><option>Cycling</option><option>Gym / Strength</option><option>Swimming</option><option>Other</option></select></div><div><label>Duration (minutes)</label><input id="workDuration" type="number" min="1" placeholder="30"></div><div><label>Distance (km, optional)</label><input id="workDistance" type="number" step=".1" min="0" placeholder="2.5"></div><div><label>Calories (optional estimate)</label><input id="workCalories" type="number" min="0" placeholder="Estimate"></div></div><button onclick="addWorkout()">Save workout</button><p class="sub">Calories are estimates, not medical measurements.</p></div>
+ <div class="card"><h3 style="margin-top:0">😴 Sleep</h3><label>Hours slept last night</label><input id="sleepInput" type="number" min="0" max="24" step=".25" placeholder="e.g. 7.5"><button onclick="saveSleep()">Save sleep</button><div class="sub" id="sleepDisplay"></div></div>
+ <div class="card"><h3 style="margin-top:0">❤️ Heart rate</h3><label>Heart rate (BPM) — enter a reading from a reliable device</label><input id="hrInput" type="number" min="30" max="220" placeholder="e.g. 72"><button onclick="saveHR()">Save reading</button><div class="sub" id="hrDisplay"></div><p class="sub">This app does not measure heart rate using the phone camera or diagnose health conditions.</p></div>
+ <h2>Recent workouts</h2><div class="card" id="workoutList"></div>
+</section>
+<section id="weight" class="view">
+ <h1>Weight tracker</h1><p class="muted">Record measurements over time. Focus on health trends, not daily fluctuations.</p>
+ <div class="card"><label>Weight (kg)</label><input id="weightInput" type="number" min="1" max="500" step=".1" placeholder="Enter measurement"><button onclick="saveWeight()">Save measurement</button></div>
+ <div class="card"><div class="row between"><b>Progress history</b><span class="pill" id="weightCount">0 entries</span></div><canvas id="weightChart" width="600" height="230"></canvas><div class="sub">Your entries are shown in date order. No target or judgement is applied.</div></div>
+ <div class="card" id="weightList"></div>
+</section>
+<section id="history" class="view">
+ <h1>Your history</h1><p class="muted">A simple record of your routine and wellness entries.</p>
+ <div class="grid"><div class="card"><div class="label">WORKOUTS</div><div class="metric" id="histWorkouts">0</div></div><div class="card"><div class="label">WEIGHT ENTRIES</div><div class="metric" id="histWeights">0</div></div></div>
+ <div class="card" id="historySummary"></div>
+ <button class="secondary" onclick="exportData()">Export my data (JSON)</button>
+</section>
+<section id="settings" class="view">
+ <h1>Settings</h1><div class="card"><b>RoutineMate preferences</b><p class="sub">Data is stored locally in this browser on this phone.</p><button class="secondary" onclick="requestNotifications()">Enable browser notifications</button><p class="notice">Notifications and alarms depend on browser support, permissions, battery settings and whether the browser is running. A native Android app is required for dependable full-screen alarms.</p></div>
+ <div class="card"><b>Backup</b><p class="sub">Export your data regularly so you can keep a copy.</p><button onclick="exportData()">Export data</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-view="home" onclick="show('home')"><span class="ico">⌂</span>Home</button>
+ <button data-view="routine" onclick="show('routine')"><span class="ico">☑</span>Routine</button>
+ <button data-view="health" onclick="show('health')"><span class="ico">♡</span>Health</button>
+ <button data-view="weight" onclick="show('weight')"><span class="ico">↗</span>Weight</button>
+ <button data-view="history" onclick="show('history')"><span class="ico">▥</span>History</button>
+</nav>
+<script>
+const KEY='routinemate_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{}');
+data.tasks ||= []; data.steps ||= {}; data.water ||= {}; data.workouts ||= []; data.sleep ||= {}; data.hr ||= []; data.weights ||= [];
+const today=()=>new Date().toISOString().slice(0,10);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='weight')drawChart();render()}
+function addTask(){let n=document.getElementById('taskName').value.trim(),t=document.getElementById('taskTime').value;if(!n||!t){alert('Add an activity name and time.');return}data.tasks.push({id:Date.now(),name:n,time:t,repeat:taskRepeat.value,days:taskDays.value,done:{}});taskName.value='';taskTime.value='';taskDays.value='';save()}
+function toggleTask(id,checked){let x=data.tasks.find(t=>t.id===id);if(x){x.done[today()]=checked;save()}}
+function deleteTask(id){data.tasks=data.tasks.filter(t=>t.id!==id);save()}
+function addWater(n){data.water[today()]=Math.max(0,(data.water[today()]||0)+n);save()}
+function saveSteps(){data.steps[today()]=Math.max(0,Number(stepsInput.value)||0);save()}
+function addWorkout(){let type=workType.value,d=Number(workDuration.value);if(!d||d<1){alert('Enter workout duration.');return}data.workouts.unshift({date:today(),type,duration:d,distance:Number(workDistance.value)||0,calories:Number(workCalories.value)||0});workDuration.value='';workDistance.value='';workCalories.value='';save()}
+function saveSleep(){let v=Number(sleepInput.value);if(!v||v>24){alert('Enter sleep hours between 0 and 24.');return}data.sleep[today()]=v;save()}
+function saveHR(){let v=Number(hrInput.value);if(v<30||v>220){alert('Enter a valid recorded BPM value.');return}data.hr.unshift({date:today(),bpm:v});saveHRInputReset();save()}
+function saveHRInputReset(){hrInput.value=''}
+function saveWeight(){let v=Number(weightInput.value);if(!v||v>500){alert('Enter a valid weight measurement.');return}data.weights.push({date:today(),kg:v});data.weights.sort((a,b)=>a.date.localeCompare(b.date));weightInput.value='';save();drawChart()}
+function render(){
+ let tasks=data.tasks,done=tasks.filter(t=>t.done[today()]).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
+ progressText.textContent=pct+'%';progressBar.style.width=pct+'%';progressCount.textContent=done+' of '+tasks.length+' activities completed';
+ homeSteps.textContent=(data.steps[today()]||0).toLocaleString();homeWater.textContent=(data.water[today()]||0)+' ml';
+ homeCardio.textContent=(data.workouts.filter(w=>w.date===today()).reduce((s,w)=>s+w.duration,0))+' min';
+ homeWeight.textContent=data.weights.length?data.weights[data.weights.length-1].kg+' kg':'—';
+ const taskHTML=tasks.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(t=>`<div class="task"><input type="checkbox" ${t.done[today()]?'checked':''} onchange="toggleTask(${t.id},this.checked)"><div style="flex:1"><div class="taskname">${esc(t.name)}</div><div class="time">${esc(t.time)} · ${t.repeat==='daily'?'Daily':esc(t.days||'Selected days')}</div></div><button class="secondary smallbtn" onclick="deleteTask(${t.id})">Delete</button></div>`).join('')||'<div class="empty">No activities yet. Add your first routine.</div>';
+ homeTasks.innerHTML=taskHTML;routineList.innerHTML=taskHTML;
+ stepsInput.value=data.steps[today()]||'';waterDisplay.textContent=(data.water[today()]||0)+' ml';
+ sleepDisplay.textContent=data.sleep[today()]?`Saved: ${data.sleep[today()]} hours`:'';hrDisplay.textContent=data.hr[0]?`Latest reading: ${data.hr[0].bpm} BPM (${data.hr[0].date})`:'No reading saved yet.';
+ workoutList.innerHTML=data.workouts.slice(0,8).map(w=>`<div class="task"><div style="flex:1"><b>${esc(w.type)}</b><div class="time">${w.date} · ${w.duration} min ${w.distance?'· '+w.distance+' km':''}</div></div><span class="pill">${w.calories?w.calories+' kcal':'Logged'}</span></div>`).join('')||'<div class="empty">No workouts logged yet.</div>';
+ weightCount.textContent=data.weights.length+' entries';weightList.innerHTML=data.weights.slice().reverse().map(w=>`<div class="task"><div style="flex:1">${w.date}</div><b>${w.kg} kg</b></div>`).join('')||'<div class="empty">No measurements yet.</div>';
+ histWorkouts.textContent=data.workouts.length;histWeights.textContent=data.weights.length;
+ historySummary.innerHTML=`<b>Activity summary</b><div class="task"><span style="flex:1">Total workout sessions</span><b>${data.workouts.length}</b></div><div class="task"><span style="flex:1">Total workout minutes</span><b>${data.workouts.reduce((s,w)=>s+w.duration,0)}</b></div><div class="task"><span style="flex:1">Days with step entries</span><b>${Object.keys(data.steps).length}</b></div><div class="task"><span style="flex:1">Sleep entries</span><b>${Object.keys(data.sleep).length}</b></div>`;
+}
+function drawChart(){let c=weightChart,ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#2b3b52';ctx.lineWidth=1;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(30,i*h/5);ctx.lineTo(w-15,i*h/5);ctx.stroke()}let a=data.weights;if(!a.length){ctx.fillStyle='#aab8ca';ctx.font='16px system-ui';ctx.fillText('Add weight entries to see your graph',90,115);return}let vals=a.map(x=>x.kg),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;ctx.strokeStyle='#7aa7ff';ctx.lineWidth=4;ctx.beginPath();a.forEach((x,i)=>{let px=35+(a.length===1?0:i*(w-65)/(a.length-1)),py=h-25-(x.kg-min)/(max-min)*(h-55);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.stroke();a.forEach((x,i)=>{let px=35+(a.length===1?0:i*(w-65)/(a.length-1)),py=h-25-(x.kg-min)/(max-min)*(h-55);ctx.fillStyle='#53d6a1';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill()})}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='routinemate-backup.json';a.click();URL.revokeObjectURL(a.href)}
+async function requestNotifications(){if(!('Notification'in window)){alert('Notifications are not supported in this browser.');return}let p=await Notification.requestPermission();alert('Notification permission: '+p+'. This does not enable reliable alarms while the browser is closed.')}
+render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body></html>
